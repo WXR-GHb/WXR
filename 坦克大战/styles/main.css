@@ -1,0 +1,301 @@
+/* styles/main.css — 赛博科技风主题 */
+
+:root {
+  --bg-deep: #05060f;
+  --bg-grid: #0b1230;
+  --grid-line: rgba(0,229,255,0.08);
+  --neon-cyan: #00e5ff;
+  --neon-magenta: #ff2e88;
+  --neon-green: #39ff14;
+  --neon-amber: #ffb400;
+  --neon-violet: #a855f7;
+  --text-bright: #e8f4ff;
+  --text-dim: #6b7a99;
+  --hud-panel: rgba(8,16,40,0.72);
+  --hud-border: rgba(0,229,255,0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg-deep);
+  color: var(--text-bright);
+  font-family: "Consolas", "JetBrains Mono", "Microsoft YaHei", monospace;
+  overflow: hidden;
+  user-select: none;
+}
+
+#stage {
+  position: relative;
+  width: 100vw; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(0,229,255,0.06), transparent 60%),
+    var(--bg-deep);
+}
+
+#game {
+  display: block;
+  image-rendering: pixelated;
+  box-shadow: 0 0 60px rgba(0,229,255,0.25), inset 0 0 40px rgba(0,0,0,0.6);
+  border: 1px solid rgba(0,229,255,0.3);
+  border-radius: 4px;
+}
+
+/* 全屏扫描线 */
+#stage::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,0.18) 3px);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.4;
+}
+
+/* ---------- HUD ---------- */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hud-panel {
+  position: absolute;
+  background: var(--hud-panel);
+  border: 1px solid var(--hud-border);
+  padding: 6px 10px;
+  min-width: 120px;
+  font-size: 13px;
+  /* 四角切角 */
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  box-shadow: 0 0 14px rgba(0,229,255,0.2);
+}
+.hud-tl { top: 12px; left: 12px; }
+.hud-tr { top: 12px; right: 12px; text-align: right; }
+.hud-tc { top: 12px; left: 50%; transform: translateX(-50%); min-width: 320px; }
+.hud-bl { bottom: 12px; left: 12px; }
+
+.hud-label { font-size: 10px; color: var(--neon-cyan); letter-spacing: 2px; text-transform: uppercase; opacity: 0.8; }
+.hud-hp { color: var(--neon-green); font-size: 16px; letter-spacing: 2px; text-shadow: 0 0 8px var(--neon-green); }
+.hud-hp-empty { color: rgba(255,255,255,0.12); text-shadow: none; }
+.hud-lives { color: var(--neon-amber); }
+.hud-shield { color: var(--neon-cyan); font-size: 11px; }
+.hud-dead { color: var(--neon-magenta); }
+
+.hud-weapon-name { color: var(--neon-amber); }
+.hud-cd { width: 120px; height: 6px; background: rgba(0,0,0,0.5); border: 1px solid var(--hud-border); margin-top: 4px; }
+.hud-cd-fill { height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green)); box-shadow: 0 0 6px var(--neon-cyan); }
+
+.hud-boss-bar { width: 100%; height: 10px; background: rgba(0,0,0,0.5); border: 1px solid var(--neon-violet); margin-top: 4px; }
+.hud-boss-fill { height: 100%; background: linear-gradient(90deg, var(--neon-violet), var(--neon-magenta)); box-shadow: 0 0 8px var(--neon-magenta); transition: width .15s; }
+
+/* ---------- 覆盖层 ---------- */
+.overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgba(11,18,48,0.85), rgba(5,6,15,0.95));
+  backdrop-filter: blur(2px);
+  z-index: 10;
+}
+.overlay.hidden { display: none; }
+
+/* 标题 */
+.title {
+  font-size: clamp(36px, 7vw, 72px);
+  font-weight: 900;
+  letter-spacing: 8px;
+  color: var(--text-bright);
+  text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px rgba(0,229,255,0.5);
+  animation: breathe 3s ease-in-out infinite;
+}
+.subtitle {
+  margin-top: 6px;
+  color: var(--neon-cyan);
+  letter-spacing: 4px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+@keyframes breathe { 0%,100% { text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px rgba(0,229,255,0.4);} 50% { text-shadow: 0 0 30px var(--neon-cyan), 0 0 60px rgba(0,229,255,0.7);} }
+
+/* 故障效果 */
+.glitch { position: relative; }
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute; left: 0; top: 0;
+  width: 100%;
+}
+.glitch::before { color: var(--neon-magenta); transform: translate(-2px, 0); opacity: 0.6; animation: glitch1 2.2s infinite; }
+.glitch::after { color: var(--neon-cyan); transform: translate(2px, 0); opacity: 0.6; animation: glitch2 2.4s infinite; }
+@keyframes glitch1 { 0%,90%,100%{transform:translate(-2px,0)} 92%{transform:translate(-4px,1px)} 94%{transform:translate(1px,-1px)} }
+@keyframes glitch2 { 0%,90%,100%{transform:translate(2px,0)} 92%{transform:translate(4px,-1px)} 94%{transform:translate(-1px,1px)} }
+
+/* 模式卡片网格 */
+.menu-grid {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  max-width: 720px;
+}
+.mode-card {
+  background: linear-gradient(160deg, rgba(11,18,48,0.9), rgba(5,6,15,0.9));
+  border: 1px solid var(--hud-border);
+  color: var(--text-bright);
+  padding: 16px 12px;
+  cursor: pointer;
+  text-align: center;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  transition: all .15s;
+  position: relative;
+}
+.mode-card:hover {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 20px rgba(0,229,255,0.5), inset 0 0 14px rgba(0,229,255,0.15);
+  transform: translateY(-2px);
+}
+.mode-icon { font-size: 26px; margin-bottom: 6px; text-shadow: 0 0 12px var(--neon-cyan); }
+.mode-name { font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+.mode-desc { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+.menu-actions, .menu-foot { margin-top: 16px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.action-btn {
+  background: linear-gradient(90deg, rgba(0,229,255,0.2), rgba(0,229,255,0.05));
+  border: 1px solid var(--neon-cyan);
+  color: var(--text-bright);
+  padding: 8px 22px;
+  font-size: 14px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.action-btn:hover { box-shadow: 0 0 16px var(--neon-cyan); }
+.link-btn {
+  background: transparent;
+  border: 1px solid var(--hud-border);
+  color: var(--neon-cyan);
+  padding: 6px 14px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.link-btn:hover { background: rgba(0,229,255,0.1); }
+
+.highscore {
+  margin-top: 16px;
+  display: flex; gap: 22px; justify-content: center;
+  font-size: 12px; color: var(--text-dim);
+}
+.highscore b { color: var(--neon-amber); font-size: 14px; }
+.keys {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 11px; color: var(--text-dim);
+  line-height: 1.7;
+}
+
+/* 暂停 */
+.pause-inner, .result-inner {
+  text-align: center;
+  background: var(--hud-panel);
+  border: 1px solid var(--hud-border);
+  padding: 36px 60px;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  box-shadow: 0 0 30px rgba(0,229,255,0.3);
+}
+.pause-inner h2, .result-inner h2 { font-size: 32px; letter-spacing: 6px; margin-bottom: 10px; }
+.pause-inner p { color: var(--text-dim); font-size: 13px; }
+.result-detail { color: var(--neon-cyan); margin: 8px 0; letter-spacing: 1px; }
+.result-score { color: var(--neon-amber); font-size: 18px; margin: 8px 0 18px; }
+.result-actions { display: flex; gap: 14px; justify-content: center; }
+
+/* 提示 toast */
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: var(--hud-panel); border: 1px solid var(--neon-cyan);
+  color: var(--text-bright); padding: 8px 18px; font-size: 13px;
+  opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.toast.show { opacity: 1; }
+
+.hidden { display: none !important; }
+
+/* 响应式 */
+@media (max-width: 720px) {
+  .menu-grid { grid-template-columns: repeat(2, 1fr); }
+  .hud-panel { font-size: 11px; min-width: 90px; }
+}
+
+/* ---------- 触屏虚拟按键 ---------- */
+#touch {
+  position: absolute;
+  inset: 0;
+  z-index: 6;            /* canvas 之上、modal overlay(10) 之下 */
+  pointer-events: none;  /* 容器不挡，按钮自行接收 */
+  display: none;
+}
+body.touch-enabled #touch { display: block; }
+
+.tbtn {
+  position: absolute;
+  pointer-events: auto;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--hud-panel);
+  border: 1px solid var(--hud-border);
+  color: var(--neon-cyan);
+  border-radius: 50%;
+  font-size: 22px;
+  touch-action: none;       /* 阻止滚动/缩放/双击 */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 10px rgba(0,229,255,0.25);
+  transition: transform .08s, box-shadow .08s, background .08s;
+}
+.tbtn.held {
+  background: rgba(0,229,255,0.28);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 22px rgba(0,229,255,0.6), inset 0 0 12px rgba(0,229,255,0.4);
+  transform: scale(0.94);
+}
+
+/* 方向键十字（3×3 网格，仅放上下左右） */
+.dpad {
+  position: absolute;
+  bottom: 26px; left: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, 58px);
+  grid-template-rows: repeat(3, 58px);
+  gap: 6px;
+}
+.dpad .tbtn { position: relative; width: 58px; height: 58px; }
+.t-up    { grid-column: 2; grid-row: 1; }
+.t-left  { grid-column: 1; grid-row: 2; }
+.t-right { grid-column: 3; grid-row: 2; }
+.t-down  { grid-column: 2; grid-row: 3; }
+
+/* 开火键：右下大号 */
+.t-fire {
+  bottom: 26px; right: 26px;
+  width: 96px; height: 96px;
+  font-size: 34px;
+  border-color: var(--neon-magenta);
+  color: var(--neon-magenta);
+  box-shadow: 0 0 14px rgba(255,46,136,0.4);
+}
+.t-fire.held { box-shadow: 0 0 26px rgba(255,46,136,0.8), inset 0 0 14px rgba(255,46,136,0.5); }
+
+/* 暂停 / 退出：右下簇小号 */
+.t-pause { bottom: 132px; right: 40px; width: 48px; height: 48px; font-size: 18px; }
+.t-exit  { bottom: 40px; right: 134px; width: 48px; height: 48px; font-size: 18px; color: var(--neon-amber); border-color: var(--neon-amber); }
+
+/* 触屏下把武器 HUD 从左下挪到顶部，避免与方向键重叠 */
+body.touch-enabled #hud-weapon { bottom: auto; top: 82px; left: 12px; }
+
+/* 触屏响应式 */
+@media (max-width: 720px) {
+  .dpad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); }
+  .dpad .tbtn { width: 50px; height: 50px; }
+  .t-fire { width: 84px; height: 84px; font-size: 30px; }
+  .t-pause { bottom: 118px; right: 34px; width: 44px; height: 44px; }
+  .t-exit  { bottom: 34px; right: 116px; width: 44px; height: 44px; }
+}

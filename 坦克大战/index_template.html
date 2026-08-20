@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>装甲矩阵 TANK MATRIX</title>
+<link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game" width="640" height="480"></canvas>
+
+    <!-- HUD 覆盖层 -->
+    <div id="hud" class="hidden">
+      <div id="hud-player" class="hud-panel hud-tl"></div>
+      <div id="hud-objective" class="hud-panel hud-tr"></div>
+      <div id="hud-boss" class="hud-panel hud-tc hidden"></div>
+      <div id="hud-weapon" class="hud-panel hud-bl"></div>
+      <div id="hud-center" class="hud-center"></div>
+    </div>
+
+    <!-- 触屏虚拟按键（仅触屏设备显示，TouchControls.js 绑定） -->
+    <div id="touch" class="hidden">
+      <div class="dpad">
+        <button class="tbtn t-up"    data-key="KeyW">▲</button>
+        <button class="tbtn t-left"  data-key="KeyA">◀</button>
+        <button class="tbtn t-right" data-key="KeyD">▶</button>
+        <button class="tbtn t-down"  data-key="KeyS">▼</button>
+      </div>
+      <button class="tbtn t-fire" data-key="Space">🔫</button>
+      <button class="tbtn t-pause" data-act="pause">⏸</button>
+      <button class="tbtn t-exit"  data-act="exit">✕</button>
+    </div>
+
+    <!-- 主菜单 -->
+    <div id="menu" class="overlay">
+      <div class="menu-inner">
+        <h1 class="title glitch">装甲矩阵</h1>
+        <div class="subtitle">TANK&nbsp;MATRIX · 赛博坦克对战</div>
+
+        <div class="menu-grid">
+          <button class="mode-card" data-mode="campaign">
+            <div class="mode-icon">⚔</div>
+            <div class="mode-name">经典战役</div>
+            <div class="mode-desc">守护基地·8关推进</div>
+          </button>
+          <button class="mode-card" data-mode="deathmatch">
+            <div class="mode-icon">💀</div>
+            <div class="mode-name">死亡竞技</div>
+            <div class="mode-desc">限时击杀王</div>
+          </button>
+          <button class="mode-card" data-mode="team">
+            <div class="mode-icon">🛡</div>
+            <div class="mode-name">团队对抗</div>
+            <div class="mode-desc">蓝队 vs 红队</div>
+          </button>
+          <button class="mode-card" data-mode="endless">
+            <div class="mode-icon">∞</div>
+            <div class="mode-name">无尽生存</div>
+            <div class="mode-desc">波次刷高分</div>
+          </button>
+          <button class="mode-card" data-mode="capture">
+            <div class="mode-icon">🚩</div>
+            <div class="mode-name">夺旗战</div>
+            <div class="mode-desc">护旗得分</div>
+          </button>
+          <button class="mode-card" data-mode="boss">
+            <div class="mode-icon">👹</div>
+            <div class="mode-name">Boss 挑战</div>
+            <div class="mode-desc">多阶段弹幕</div>
+          </button>
+          <button class="mode-card" data-mode="mazedu">
+            <div class="mode-icon">🧩</div>
+            <div class="mode-name">迷宫死斗</div>
+            <div class="mode-desc">双人·弹墙折射</div>
+          </button>
+        </div>
+
+        <div class="menu-actions">
+          <button id="menu-resume" class="action-btn" data-action="resume" style="display:none">
+            ⏵ 继续战役 <span class="hint"></span>
+          </button>
+        </div>
+
+        <div class="menu-foot">
+          <button id="btn-resume-campaign" class="link-btn">↪ 继续上次战役</button>
+          <button id="btn-sound" class="link-btn">🔊 音效</button>
+        </div>
+
+        <div class="highscore">
+          <span>无尽最高 <b id="hs-endless">0</b></span>
+          <span>竞技最高 <b id="hs-deathmatch">0</b></span>
+          <span>Boss 最高 <b id="hs-boss">0</b></span>
+        </div>
+
+        <div class="keys">
+          <div>P1：WASD 移动 · Space 射击</div>
+          <div>P2：方向键 · Enter 射击（迷宫模式）</div>
+          <div>P 暂停 · ESC 返回菜单</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 暂停 -->
+    <div id="pause" class="overlay hidden">
+      <div class="pause-inner">
+        <h2>已暂停</h2>
+        <div class="result-actions">
+          <button class="action-btn" onclick="window.__app.togglePause()">▶ 继续</button>
+          <button class="link-btn" onclick="window.__app._showMenu()">返回菜单</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结果 -->
+    <div id="result" class="overlay hidden">
+      <div class="result-inner">
+        <h2 id="result-title"></h2>
+        <div id="result-detail" class="result-detail"></div>
+        <div id="result-score" class="result-score"></div>
+        <div class="result-actions">
+          <button id="btn-next-level" class="action-btn" style="display:none" onclick="window.__app.nextLevel()">进入下一关</button>
+          <button class="action-btn" onclick="window.__app.replay()">再来一局</button>
+          <button class="link-btn" onclick="window.__app._showMenu()">返回菜单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
